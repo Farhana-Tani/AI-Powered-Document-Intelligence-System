@@ -1,144 +1,395 @@
-# DocIntel – AI-powered document intelligence system
 
-Upload invoices, receipts, scans and spreadsheets → text is extracted (digital text layer, OCR, or spreadsheet parsing) → invoice fields are extracted as structured JSON → results are validated → everything is searchable, reviewable and correctable through a REST API and a React UI.
+# DocIntel
 
-| Brief task                                                                                                 | Where it lives                                                            |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 1 Document processing (PDF, JPG, PNG, TIFF, XLSX, XLS, CSV; OCR; multi-page; multi-sheet; corrupted files) | `backend/app/pipeline/`                                                 |
-| 2 AI extraction and grounding checks                                                                       | `backend/app/extraction/`                                               |
-| 3 Validation + manual-review flags                                                                         | `backend/app/validation.py`, `services.py`                            |
-| 4 REST API + background jobs                                                                               | `backend/app/main.py`, `worker.py`, `orchestrator.py`               |
-| 5 Database + keyword/semantic search                                                                       | `backend/app/models.py`, `search.py`, `embeddings.py`               |
-| 6 React frontend                                                                                           | `frontend/src/`                                                         |
-| 7 Tests + evaluation                                                                                       | `backend/tests/` (83 tests), `backend/eval/`, `docs/EVALUATION.md`  |
-| PDF↔PDF and PDF↔Excel cross-verification (from the scenario)                                             | `backend/app/reconcile.py`, `POST /api/reconcile`, "Cross-check" page |
+### AI-Powered Document Intelligence System
 
-Docs: [architecture + schema + decisions](docs/ARCHITECTURE.md) · [evaluation report](docs/EVALUATION.md) · [test results](docs/TEST_RESULTS.txt) · [AI prompts &amp; disclosure](docs/AI_DISCLOSURE.md) · [walkthrough script](docs/WALKTHROUGH_SCRIPT.md)
+DocIntel is a document processing application designed to make invoice handling faster and more reliable. It accepts business documents, extracts invoice information, checks financial values, and allows users to review and correct the results.
 
-## Windows quick check
+The application supports digital PDFs, scanned documents, images, Excel spreadsheets, and CSV files. It combines document parsing, OCR, local AI-assisted extraction, data validation, and search in one system.
 
-Extract the archive into a separate folder. Keep the existing project and its database in place. Open `CHECK_WINDOWS.cmd` to run the backend tests. It uses the Python environment in this copy first, then checks `%USERPROFILE%\Downloads\docintel\docintel\backend\.venv`. The check uses temporary databases. It does not install packages, start a server or call a live model. A configured system should report 83 passed. Skipped OCR tests mean you should check the Tesseract installation.
+## Project Demonstration
 
-For a fresh Windows setup, install Python 3.11 or newer, Node 20 or newer and Tesseract with English language data. Start Command Prompt in the folder containing this README. Run these commands once to create the Python environment in the new copy.
+Watch the complete project demonstration:
 
-```bat
+[![DocIntel Project Demonstration](https://img.youtube.com/vi/4CfDaZG8Od8/hqdefault.jpg)](https://youtu.be/4CfDaZG8Od8)
+
+[Watch the full demonstration on YouTube](https://youtu.be/4CfDaZG8Od8)
+
+## Main Features
+
+**1. Document Upload and Processing**
+
+- Upload multiple documents at once.
+- Support PDF, JPG, PNG, TIFF, XLSX, XLS, and CSV.
+- Process multi-page PDFs and multiple spreadsheet sheets.
+- Handle unreadable and corrupted documents.
+
+**2. Text Extraction and OCR**
+
+- Extract text directly from digital PDFs.
+- Use Tesseract OCR for scanned documents and images.
+- Parse structured Excel and CSV data.
+- Retain extracted text for document review.
+
+**3. Invoice Information Extraction**
+
+The system extracts the following information:
+
+- Invoice number
+- Invoice date
+- Supplier name
+- Customer name
+- Subtotal
+- Tax
+- Total amount
+- Currency
+- Invoice line items
+
+Missing or uncertain information is not automatically treated as confirmed data.
+
+**4. Local AI Integration**
+
+- Ollama provides the local model runtime.
+- Qwen 2.5 1.5B assists with uncertain invoice extraction.
+- Hybrid extraction combines rule-based processing and local AI.
+- Model results are checked against available document text.
+- Rule-based fallback is available when AI processing fails.
+
+**5. Data Validation and Manual Review**
+
+- Identify missing invoice fields.
+- Check numerical inconsistencies.
+- Validate subtotal, tax, line items, and total.
+- Identify potential duplicate invoices.
+- Flag records requiring manual review.
+- Allow users to correct extracted information.
+- Maintain correction history.
+
+**6. Document Search**
+
+- Keyword-based search.
+- Meaning-oriented local search.
+- Combined search modes.
+- Filtering by supplier and invoice information.
+
+**7. Cross-Document Verification**
+
+- Compare PDF invoices with other PDF invoices.
+- Compare PDF invoices with Excel records.
+- Identify matching and inconsistent financial information.
+
+**8. Backend API**
+
+- Document upload and processing status.
+- Extracted invoice results.
+- Document search.
+- Manual corrections.
+- Failed-job reprocessing.
+- Cross-document comparison.
+
+## Technology Stack
+
+| Component              | Technology        |
+| ---------------------- | ----------------- |
+| Frontend               | React, Vite       |
+| Backend                | Python, FastAPI   |
+| Local AI Runtime       | Ollama            |
+| AI Model               | Qwen 2.5 1.5B     |
+| OCR                    | Tesseract OCR     |
+| Spreadsheet Processing | pandas, openpyxl  |
+| Database               | SQLite            |
+| API Documentation      | Swagger / OpenAPI |
+| Testing                | pytest            |
+
+## Project Structure
+
+```text
+DocIntel/
+│
+├── backend/
+│   ├── app/
+│   │   ├── extraction/
+│   │   ├── pipeline/
+│   │   ├── main.py
+│   │   ├── models.py
+│   │   ├── validation.py
+│   │   ├── search.py
+│   │   └── reconcile.py
+│   │
+│   ├── eval/
+│   ├── tests/
+│   ├── local_ai.py
+│   ├── requirements.txt
+│   └── requirements-dev.txt
+│
+├── frontend/
+│   ├── src/
+│   ├── templates/
+│   └── package.json
+│
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── EVALUATION.md
+│   ├── TEST_RESULTS.txt
+│   ├── AI_DISCLOSURE.md
+│   └── VERIFICATION.md
+│
+├── examples/
+│   ├── 01_upload/
+│   ├── 02_cross_check/
+│   └── 03_failure/
+│
+├── README.md
+├── .env.example
+├── .gitignore
+└── docker-compose.yml
+```
+
+## Getting Started on Windows
+
+### Requirements
+
+Install the following software before running the application:
+
+- Python 3.11 or newer
+- Node.js 20 or newer
+- Git
+- Tesseract OCR with English language data
+- Ollama (for local AI extraction)
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Farhana-Tani/AI-Powered-Document-Intelligence-System.git
+
+cd AI-Powered-Document-Intelligence-System
+```
+
+### 2. Set Up the Backend
+
+Open Command Prompt in the project folder.
+
+```cmd
 cd backend
-python -m venv .venv
+
+py -3 -m venv .venv
+
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 ```
 
-If you already have the original working environment, you can instead point `PY` in the commands below to the absolute path of its python.exe. Stop any previous DocIntel server on the same port before starting this copy. In a new Command Prompt at the project root, run the following for **local AI**. The model only needs to be downloaded once. Ollama should be running on this computer.
+Add Tesseract to the current terminal's PATH if Windows cannot locate it:
 
-```bat
-cd backend
+```cmd
 set "PATH=%ProgramFiles%\Tesseract-OCR;%PATH%"
-set "PY=%CD%\.venv\Scripts\python.exe"
+```
+
+### 3. Set Up Ollama and Qwen
+
+Install and open Ollama.
+
+Download the model once:
+
+```bash
+ollama pull qwen2.5:1.5b
+```
+
+Check the installed model:
+
+```bash
 ollama list
+```
+
+Make sure Ollama is running before starting local AI processing.
+
+### 4. Start the Backend with Local AI
+
+From the backend folder, run:
+
+```cmd
+set "PATH=%ProgramFiles%\Tesseract-OCR;%PATH%"
+
+set "PY=%CD%\.venv\Scripts\python.exe"
+```
+
+First, run the local AI sample check:
+
+```cmd
 "%PY%" local_ai.py
+```
+
+After the sample check, start the backend:
+
+```cmd
 "%PY%" local_ai.py --serve
 ```
 
-If needed, download the model with `ollama pull qwen2.5:1.5b`. The sample checks EV-0001 using a temporary database and prints the raw model score and final score separately. The loopback server uses `backend/data/ollama` inside this copy. Hybrid mode consults the model for uncertain extraction. It can take minutes during the first load. A failed model request leaves a rules-based result and an event. Text longer than 6,000 characters per model request uses rules. The Ollama launcher disables the hosted client.
+Keep this terminal open while using the application.
 
-For **rules only**, use `"%PY%" -m uvicorn app.main:app_factory --factory --port 8000` in place of both local_ai.py commands with no hosted API key configured. Start the frontend in a second Command Prompt at the project root.
+The local AI launcher uses the Qwen model through Ollama. Hybrid extraction uses rule-based processing and consults the model when needed.
 
-```bat
+### 5. Start the Frontend
+
+Open a second terminal in the project root.
+
+```cmd
 cd frontend
+
 npm ci
+
 npm run dev
 ```
 
-Open [the app](http://localhost:5173) and [API docs](http://localhost:8000/docs). Use the synthetic examples in [the walkthrough](docs/WALKTHROUGH_SCRIPT.md). A deliberately truncated PDF should fail each time. Manual reprocessing starts a new attempt counter. Documents with corrections or approvals are protected from reprocessing. Upload a separate copy to keep existing decisions.
+The frontend will start locally.
 
-See [verification details](docs/VERIFICATION.md) for test scope, results from the earlier Windows installation, and checks still to perform. The script is a recording guide. Record the walkthrough and provide the repository and video links separately.
+### 6. Open the Application
 
-## Local setup on Linux or macOS
+| Service           | Address                    |
+| ----------------- | -------------------------- |
+| Frontend          | http://localhost:5173      |
+| Backend API       | http://localhost:8000      |
+| API Documentation | http://localhost:8000/docs |
 
-Requirements: Python 3.11+, Node 20+, **Tesseract OCR** (`sudo apt install tesseract-ocr` / `brew install tesseract` / Windows installer).
+The frontend communicates with the backend through the configured API proxy.
 
-```bash
-# 1. backend
+## Running Without Local AI
+
+For rule-based extraction without Ollama, start the backend using Uvicorn instead of the local AI launcher.
+
+From the backend directory:
+
+```cmd
+set "PATH=%ProgramFiles%\Tesseract-OCR;%PATH%"
+
+.venv\Scripts\python.exe -m uvicorn app.main:app_factory --factory --host 127.0.0.1 --port 8000
+```
+
+Start the frontend separately using the commands described above.
+
+## API Endpoints
+
+The application provides REST API endpoints for the main operations.
+
+| Method | Endpoint                          | Purpose                                |
+| ------ | --------------------------------- | -------------------------------------- |
+| POST   | `/api/documents`                | Upload documents                       |
+| GET    | `/api/documents`                | List documents                         |
+| GET    | `/api/documents/{id}`           | Document details                       |
+| GET    | `/api/documents/{id}/status`    | Processing status                      |
+| GET    | `/api/documents/{id}/results`   | Extracted results                      |
+| GET    | `/api/documents/{id}/text`      | Extracted text                         |
+| POST   | `/api/documents/{id}/reprocess` | Reprocess a document                   |
+| DELETE | `/api/documents/{id}`           | Delete a document                      |
+| GET    | `/api/invoices`                 | List invoices                          |
+| GET    | `/api/invoices/{id}`            | Invoice details and correction history |
+| PATCH  | `/api/invoices/{id}`            | Update invoice information             |
+| GET    | `/api/review-queue`             | Review flagged invoices                |
+| GET    | `/api/search`                   | Search documents                       |
+| POST   | `/api/reconcile`                | Compare documents                      |
+| GET    | `/api/stats`                    | Processing statistics                  |
+| GET    | `/health`                       | Health check                           |
+
+Interactive API documentation:
+
+http://localhost:8000/docs
+
+## Testing
+
+Automated tests are included in the backend test directory.
+
+To run the tests:
+
+```cmd
 cd backend
-python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
-uvicorn app.main:app_factory --factory --port 8000        # API docs: http://localhost:8000/docs
 
-# 2. frontend (new terminal)
-cd frontend
-npm ci
-npm run dev                                               # http://localhost:5173
+.venv\Scripts\python.exe -m pytest
 ```
 
-With no configuration it runs on SQLite, without authentication, in **rules** extraction mode. To turn on AI extraction set `ANTHROPIC_API_KEY` (and leave `EXTRACTION_MODE=hybrid`). Use `.env.example` as a reference. For direct runs, export settings in the shell before startup. Only use a hosted provider when allowed to send it document text. Set ANTHROPIC_MODEL to a model available to the account. For local AI, use `python local_ai.py --serve` from the activated backend environment.
+The bundled test report records 83 passing tests.
 
-## Docker (PostgreSQL + nginx)
+Tests cover:
 
-```bash
-cp .env.example .env        # set API_KEY and DATA_DIR=/data in .env for Compose
-docker compose up --build   # UI on http://localhost:8080
-```
+- PDF processing
+- OCR
+- Spreadsheet parsing
+- Information extraction
+- Data validation
+- API operations
+- Manual review
+- Failure scenarios
 
-> The compose file and Dockerfiles were written but **not run** in the environment where this was built (no Docker available). The local setup above is what was tested.
+See [Test Results](docs/TEST_RESULTS.txt).
 
-## Using the API
+## Evaluation
 
-```bash
-curl -F "files=@invoice.pdf" -F "files=@sheet.xlsx" localhost:8000/api/documents      # upload several
-curl localhost:8000/api/documents/<id>/status                                          # progress
-curl localhost:8000/api/documents/<id>/results                                         # structured JSON
-curl -X PATCH localhost:8000/api/invoices/<invoice_id> -H 'Content-Type: application/json' -d '{"total": 275.00, "user": "sam"}'
-curl "localhost:8000/api/search?q=freight&mode=hybrid&supplier=acme&min_total=100"
-```
+The project includes an evaluation pipeline for measuring extraction accuracy, processing time, document success rate, and failure rate.
 
-(When `AUTH_REQUIRED=true` add `-H "X-API-Key: …"`.)
+To run the evaluation:
 
-| Method & path                                                                                                        | Purpose                                                                        |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `POST /api/documents`                                                                                              | upload one or many files (accepted / rejected lists)                           |
-| `GET /api/documents` · `/{id}` · `/{id}/status` · `/{id}/results` · `/{id}/text` · `/{id}/file`     | list, detail + history, progress, structured results, extracted text, original |
-| `POST /api/documents/{id}/reprocess` · `POST /api/documents/reprocess-failed` · `DELETE /api/documents/{id}` | re-run, bulk retry, delete                                                     |
-| `GET /api/invoices` · `/{id}`                                                                                   | filtered invoice list, detail + correction history                             |
-| `PATCH /api/invoices/{id}` · `POST /api/invoices/{id}/approve`                                                  | manual correction (re-validates), approve as is                                |
-| `GET /api/review-queue`                                                                                            | invoices needing review                                                        |
-| `GET /api/search`                                                                                                  | keyword / semantic / hybrid + filters                                          |
-| `POST /api/reconcile`                                                                                              | cross-document comparison                                                      |
-| `GET /api/stats` · `GET /health`                                                                                | success/failure rate, queue depth, timings                                     |
-
-Example result (one invoice):
-
-```json
-{"invoice_number":"INV-2024-0042","invoice_date":"2024-03-05","supplier_name":"Acme Industrial Supplies Ltd",
- "customer_name":"Contoso Limited","subtotal":250.0,"tax":25.0,"total":275.0,"currency":"USD",
- "line_items":[{"description":"Steel bracket","quantity":4.0,"unit_price":12.5,"amount":50.0}],
- "field_meta":{"total":{"confidence":0.9,"source":"rule","evidence":"Total  $275.00"}},
- "status":"ok","issues":[]}
-```
-
-A field that is absent is `null` with no confidence entry; it is never filled in.
-
-## Tests and evaluation
-
-Use the activated backend Python environment and start in the repository root. For comparison with the bundled results, unset the hosted API key and use rules mode with the default hashing embedder. The evaluation writes `backend/eval/results.json`. The last command regenerates the Markdown report.
-
-```bash
+```cmd
 cd backend
-pytest                                   # 83 tests: readers, OCR, spreadsheets, extraction, validation, API, failure modes
-python -m eval.run_eval     # builds the labelled dataset, measures accuracy/time/failure rate, runs a 1000-page test
-python -m eval.report eval/results.json > ../docs/EVALUATION.md
+
+.venv\Scripts\python.exe -m eval.run_eval
 ```
 
-## Configuration highlights
+To generate the evaluation report:
 
-`EXTRACTION_MODE` (`rules`|`hybrid`|`llm`), `WORKERS`, `OCR_WORKERS`, `MAX_UPLOAD_MB`, `MAX_PDF_PAGES`, `DATE_ORDER` (`DMY`/`MDY` for ambiguous dates such as 03/04/2024), `LOW_CONFIDENCE`, `EMBEDDING_BACKEND`, `DATABASE_URL`, `API_KEYS`. Full list in `backend/app/config.py`.
+```cmd
+.venv\Scripts\python.exe -m eval.report eval/results.json > ../docs/EVALUATION.md
+```
 
+The bundled evaluation uses synthetic documents and labelled invoice data.
 
+See [Evaluation Report](docs/EVALUATION.md) for the methodology, measured results, and limitations.
+
+## Sample Documents
+
+Sample documents are provided in the `examples/` directory.
+
+| Folder              | Contents                                             |
+| ------------------- | ---------------------------------------------------- |
+| `01_upload/`      | Digital PDFs, scanned image, Excel, and CSV          |
+| `02_cross_check/` | PDF and Excel comparison samples, duplicate invoices |
+| `03_failure/`     | Intentionally corrupted PDF                          |
+
+These files can be used to test the main application features.
+
+## Documentation
+
+Additional technical information is available in the `docs/` directory:
+
+- [System Architecture and Database Schema](docs/ARCHITECTURE.md)
+- [Evaluation Report](docs/EVALUATION.md)
+- [Automated Test Results](docs/TEST_RESULTS.txt)
+- [AI-Assisted Development Disclosure](docs/AI_DISCLOSURE.md)
+- [Verification Details](docs/VERIFICATION.md)
+
+## Limitations and Notes
+
+- The supplied evaluation dataset is synthetic.
+- OCR accuracy depends on scan quality and document layout.
+- Uncertain extraction results should be reviewed by a user.
+- The Qwen integration has been checked separately; the bundled 98.2% rules-based evaluation result is not a full Qwen model accuracy result.
+- The default local development configuration uses SQLite without authentication. Authentication and security configuration are required before exposing the application to an external network.
+- Docker configuration is provided, but the Docker deployment was not verified as part of the documented local testing.
+
+## AI-Assisted Development Disclosure
+
+AI-assisted tools were used during development, implementation support, code review, testing guidance, and documentation.
+
+The original implementation, subsequent review, and local AI integration are documented in [AI Disclosure](docs/AI_DISCLOSURE.md).
+
+## Project Information
+
+**Project:** AI-Powered Document Intelligence System
+
+**Project Name:** DocIntel
+
+**Project Type:** AI Engineer Technical Assignment
+
+**Repository:** [GitHub – DocIntel](https://github.com/Farhana-Tani/AI-Powered-Document-Intelligence-System)
+
+**Demonstration:** [Watch the DocIntel Project Video](https://youtu.be/4CfDaZG8Od8)
 
 ---
 
-## Project Demonstration Video
-
-Watch the complete DocIntel project walkthrough:
-
-[![Watch DocIntel Demo](https://img.youtube.com/vi/4CfDaZG8Od8/hqdefault.jpg)](https://youtu.be/4CfDaZG8Od8)
-
-[Watch Full Video on YouTube](https://youtu.be/4CfDaZG8Od8)
+Thank you for visiting the DocIntel project repository.
