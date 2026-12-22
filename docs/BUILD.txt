@@ -1,0 +1,14 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> docintel-frontend@1.0.0 build
+> vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 32 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.61 kB │ gzip:  0.38 kB
+dist/assets/index-CE4JdpAe.css    6.48 kB │ gzip:  2.12 kB
+dist/assets/index-zdDIjDYB.js   163.04 kB │ gzip: 52.49 kB
+✓ built in 944ms

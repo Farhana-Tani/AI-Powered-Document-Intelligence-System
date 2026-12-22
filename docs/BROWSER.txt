@@ -1,0 +1,42 @@
+All documents
+corrupt_trunc.pdf
+Failed
+PDF
+0 page(s)
+—
+View original
+Reprocess
+Delete
+
+Processing failed Cannot open this PDF. It may be incomplete or damaged. Upload a valid copy.
+
+Source text
+Nothing read from this page.
+History
+upload Uploaded
+reading Started (pdf)
+error Attempt 1: Cannot open this PDF. It may be incomplete or damaged. Upload a valid copy.
+reprocess Reprocessing requested
+reading Started (pdf)
+error Attempt 1: Cannot open this PDF. It may be incomplete or damaged. Upload a valid copy.
+Reprocess guard: 409: This document has corrections or approvals. Upload a separate copy to keep its history.
+semantic vendor Northwind Traders [
+  [ 'EV-0041', 'batch_check.xlsx', 'Northwind Traders' ],
+  [ 'EV-0199', 'summary_000.csv', 'Northwind Traders' ],
+  [ 'EV-0041', 'batch_000.pdf', 'Northwind Traders' ],
+  [ 'EV-0001', 'digital_000.pdf', 'Northwind Traders' ]
+]
+keyword Northwind [
+  [ 'EV-0041', 'batch_000.pdf', 'Northwind Traders' ],
+  [ 'EV-0001', 'digital_000.pdf', 'Northwind Traders' ],
+  [ 'EV-0199', 'summary_000.csv', 'Northwind Traders' ],
+  [ 'EV-0041', 'batch_check.xlsx', 'Northwind Traders' ]
+]
+hybrid EV-0042 [
+  [ 'EV-0042', 'batch_000.pdf', 'Hooli Cloud Services' ],
+  [ 'EV-0042', 'batch_check.xlsx', 'Hooli Cloud Services' ]
+]
+keyword EV-0246 [ [ 'EV-0246', 'err_total_000.pdf', 'Acme Industrial Supplies Ltd' ] ]
+batch_000.pdf batch_check.xlsx Compared, matching, different: [ '5', '4', '1' ]
+dup_a_000.pdf dup_b_000.pdf Compared, matching, different: [ '1', '1', '0' ]
+Browser workflow verified.

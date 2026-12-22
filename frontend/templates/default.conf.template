@@ -1,0 +1,9 @@
+server {
+  listen 80;
+  client_max_body_size 110m;
+  root /usr/share/nginx/html;
+  # The API key lives only on the server side of nginx, never in the browser bundle.
+  location /api/ { proxy_pass http://backend:8000; proxy_set_header X-API-Key ${API_KEY}; proxy_read_timeout 120s; }
+  location /health { proxy_pass http://backend:8000; }
+  location / { try_files $uri /index.html; }
+}

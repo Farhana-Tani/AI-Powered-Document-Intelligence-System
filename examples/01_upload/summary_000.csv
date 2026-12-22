@@ -1,0 +1,11 @@
+﻿Invoice Number;Invoice Date;Supplier;Customer;Currency;Subtotal;Tax;Total
+EV-0198;2024-06-05;Umbrella Logistics;Litware Group;USD;14046.22;702.31;14748.53
+EV-0199;2024-05-23;Northwind Traders;Wide World Importers;GBP;6193.08;0.00;6193.08
+EV-0200;2024-01-16;Stark Components Inc;Wide World Importers;GBP;6351.50;317.58;6669.08
+EV-0201;2024-12-11;Umbrella Logistics;Contoso Limited;USD;7736.68;1160.50;8897.18
+EV-0202;2024-07-03;Hooli Cloud Services;Tailspin Toys;USD;5420.24;0.00;5420.24
+EV-0203;2024-08-12;Hooli Cloud Services;Fabrikam Inc;USD;18756.14;937.81;19693.95
+EV-0204;2024-06-01;Wayne Packaging Co;Litware Group;USD;15710.96;0.00;15710.96
+EV-0205;2024-01-05;Umbrella Logistics;Contoso Limited;EUR;4414.08;662.11;5076.19
+EV-0206;2024-03-21;Wayne Packaging Co;Contoso Limited;USD;4100.33;820.07;4920.40
+EV-0207;2024-10-04;Globex Corporation;Contoso Limited;EUR;15693.57;784.68;16478.25

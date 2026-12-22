@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: docintel, POSTGRES_PASSWORD: docintel, POSTGRES_DB: docintel }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U docintel"], interval: 5s, retries: 10 }
+  backend:
+    build: ./backend
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://docintel:docintel@db:5432/docintel
+      CORS_ORIGINS: http://localhost:8080
+      API_KEYS: ${API_KEY:-change-me-long-random-string}
+      AUTH_REQUIRED: "true"
+    volumes: [uploads:/data]
+    depends_on: { db: { condition: service_healthy } }
+  frontend:
+    build: ./frontend
+    environment:
+      API_KEY: ${API_KEY:-change-me-long-random-string}
+    ports: ["8080:80"]
+    depends_on: [backend]
+volumes: { pgdata: {}, uploads: {} }
